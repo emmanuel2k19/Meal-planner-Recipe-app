@@ -12,10 +12,11 @@ struct RecipeResponse: Codable {
 }
 
 struct Recipe: Identifiable, Codable {
-    let id: Int         // <- use Int, not UUID()
+    let id: Int
     let title: String
-    let image: String?  // <- optional in case API has no image
+    let image: String?
 }
+
 
 // Dummy Data
 let sampleRecipes = [
@@ -55,46 +56,39 @@ struct SearchView: View {
                         }
                     }
                 
-                // Recipe List
                 List(displayedRecipes) { recipe in
-                    HStack {
-                        if let imageUrl = recipe.image, let url = URL(string: imageUrl) {
-                            AsyncImage(url: url) { phase in
-                                switch phase {
-                                case .empty:
-                                    ProgressView()
-                                case .success(let image):
-                                    image
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 60, height: 60)
-                                        .clipped()
-                                        .cornerRadius(10)
-                                case .failure(_):
-                                    Image(systemName: "photo")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 60, height: 60)
-                                        .foregroundColor(.gray)
-                                @unknown default:
-                                    EmptyView()
+                    NavigationLink(destination: RecipeDetailView(recipe: recipe)) {
+                        HStack {
+                            if let imageUrl = recipe.image, let url = URL(string: imageUrl) {
+                                AsyncImage(url: url) { phase in
+                                    switch phase {
+                                    case .empty:
+                                        ProgressView()
+                                    case .success(let image):
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(width: 60, height: 60)
+                                            .clipped()
+                                            .cornerRadius(10)
+                                    case .failure(_):
+                                        Image(systemName: "photo")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: 60, height: 60)
+                                            .foregroundColor(.gray)
+                                    @unknown default:
+                                        EmptyView()
+                                    }
                                 }
                             }
-                        } else {
-                            Image(systemName: "photo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 60, height: 60)
-                                .foregroundColor(.gray)
+                            
+                            Text(recipe.title)
+                                .font(.headline)
                         }
-                        
-                        Text(recipe.title)
-                            .font(.headline)
                     }
                 }
-                .listStyle(PlainListStyle())
             }
-            .navigationTitle("Find Recipes")
         }
     }
 }
