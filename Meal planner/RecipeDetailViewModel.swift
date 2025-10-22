@@ -6,35 +6,38 @@
 //
 import Foundation
 
-struct RecipeDetailResponse: Codable {
+import Foundation
+
+// MARK: - Recipe Detail Models
+struct RecipeDetail: Codable, Identifiable {
+    let id: Int
     let title: String
     let image: String?
     let extendedIngredients: [Ingredient]
 }
 
 struct Ingredient: Codable, Identifiable {
-    var id: Int { name.hashValue }
+    let id: Int
     let name: String
 }
 
+// MARK: - ViewModel
 @MainActor
 class RecipeDetailViewModel: ObservableObject {
-    @Published var recipeDetail: RecipeDetailResponse?
-    private let apiKey = "50d99727327e466a9ef89156657fe330" // your key
-    
+    @Published var recipeDetail: RecipeDetail?
+
+    private let apiKey = "50d99727327e466a9ef89156657fe330"
+
     func fetchRecipeDetails(for id: Int) async {
-        guard let url = URL(string: "https://api.spoonacular.com/recipes/\(id)/information?apiKey=\(apiKey)") else {
-            print("❌ Invalid URL")
-            return
-        }
-        
+        guard let url = URL(string: "https://api.spoonacular.com/recipes/\(id)/information?apiKey=\(apiKey)") else { return }
+
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
-            let decodedData = try JSONDecoder().decode(RecipeDetailResponse.self, from: data)
-            self.recipeDetail = decodedData
+            let detail = try JSONDecoder().decode(RecipeDetail.self, from: data)
+            self.recipeDetail = detail
+            print("✅ Loaded details for recipe ID:", id)
         } catch {
-            print("❌ Error fetching recipe details:", error)
+            print("❌ Failed to fetch recipe details:", error)
         }
     }
 }
-
